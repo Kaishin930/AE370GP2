@@ -1,0 +1,13 @@
+{
+  "source": "Group Project 2 draft, reference conductive-coated dielectrics. Use measured sheet resistances before rounding.",
+  "substrates": {
+    "Kapton": {"epsr": 3.4, "rho_ohm_cm": 1.5e17, "d_um": [25,125], "note": "25 um resistivity and nominal permittivity used across thicknesses."},
+    "FEP": {"epsr": 2.0, "rho_ohm_cm": 1e18, "d_um": [12.5,500], "note": "Lower resistivity bound gives upper leakage bound. Sheet measurements were inconsistent."}
+  },
+  "stacks": {
+    "Kapton_unexposed": {"substrate":"Kapton", "R_square":5230},
+    "Kapton_ram": {"substrate":"Kapton", "R_square":10820},
+    "FEP_best": {"substrate":"FEP", "R_square":70000},
+    "FEP_worst": {"substrate":"FEP", "R_square":380000}
+  }
+}
