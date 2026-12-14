@@ -2,9 +2,9 @@
 
 Open `p2_run.ipynb` from this directory to load the multi-orbit study. The notebook reuses cached histories and computes missing runs. A change to model code, IRI files, material properties or study inputs selects a new output folder.
 
-- `data/` contains the six magnetic IRI latitude sweeps and `materials.json`. The original 300 km `iri_pass.csv` is only for the earlier convergence notebook.
+- `data/` contains the six magnetic IRI latitude sweeps and `materials.json`. Both notebooks use the six 500 km IRI profiles.
 - `p0_functions.py` contains the nonlinear solver, IRI interpolation and charge integration.
-- `p1_convergence_test.ipynb` supplies step caps through `simulation_parameters.json`. Its original single-pass results are separate from the two-grid comparison in the new study.
+- `p1_convergence_test.ipynb` tests stability, convergence and charge conservation. The three-orbit comparison compiles the C++17 solver with `c++`. The full 40-orbit check reads `output/sweep_40/refinement.csv`. Set `recompute=True` in `check_sweep` after regenerating the baseline or changing the solver or IRI inputs. The round-step comparison does not overwrite the production settings.
 - `output/1m_3orbits_626fb6eb86bc/` contains the 1 m study. Open `thickness_peaks.csv` for the maximum over three orbits and `orbit_peaks.csv` for each orbit, including signed start and end charge per unit width. No pass criterion is applied.
 
 ## Reading the runs
