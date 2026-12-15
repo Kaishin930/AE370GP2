@@ -1,5 +1,29 @@
+# Python environments, caches and build products
 .venv/
+venv/
 __pycache__/
 *.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Jupyter and local editor files
 .ipynb_checkpoints/
 .DS_Store
+.idea/
+*.swp
+
+# Optional native sweep builds
+*.so
+*.dylib
+*.o
+*.obj
+*.dSYM/
+
+# Regenerated plots, scratch files and older hash-based run folders
+/output/figures/
+/output/**/*.tmp
+/output/*m_*orbits_*/
