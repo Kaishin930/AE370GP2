@@ -1,90 +1,61 @@
 # AE 370 Group Project 2 — Satellite insulation charging
 
-This project compares four insulation configurations on a satellite in a
-500 km polar orbit. The main figure shows where each 25 µm configuration
-reaches a peak absolute panel-to-bus voltage of 75 V over 40 orbits.
+This study compares four conductive coatings on a satellite in a 500 km
+polar orbit. The final plot estimates the panel length at which each
+25 µm insulation configuration reaches 75 V relative to the bus.
 
-**For the main figure**, open [p2_run.ipynb](p2_run.ipynb) and run the last
-cell in Section 10. It works independently and saves
-`output/figures/threshold_25um.png` and `output/figures/threshold_25um.pdf`.
-The [original figure](output/sweep_40/threshold_25um.png) is also available.
+## Run the notebooks
 
-## Setup
+Open the repository root in VS Code with Python 3.14 and the Jupyter
+extension. Run `uv sync` and select the project's `.venv` kernel.
+Alternatively, use `python -m pip install -r requirements.txt` in a
+virtual environment and select that environment.
 
-Use the repository root as the working directory. Both notebooks run with
-Python 3.14, NumPy, SciPy, Matplotlib and an IPython kernel. Neither notebook
-requires a C++ compiler. With [uv](https://docs.astral.sh/uv/), run
+Run either notebook from the top with **Restart Kernel and Run All**.
+For Figure 9 alone, run the last cell of [p2_run.ipynb](p2_run.ipynb).
+It writes `threshold_25um.png` and `threshold_25um.pdf` to
+`output/figures/`. All figure exports are local and ignored by Git.
 
-```sh
-uv sync
-uv run --with jupyterlab jupyter lab
-```
+## Numerical methods
 
-In VS Code, you can instead run `uv sync` and select the project's
-`.venv` as the notebook kernel. Keep the `data/` and `output/` folders
-in place. Each notebook can run independently using **Restart Kernel and Run All**.
+[p0_functions.py](p0_functions.py) contains the panel model, plasma
+currents, Jacobian, time integrators and orbit interpolation.
+`data/` contains four material configurations and six IRI profiles
+from 3 December 2026 at 10 UT. The orbit starts at the south magnetic
+pole on the 30° ascending meridian. The bus is held at −100 V.
 
-## Using the notebooks
+[p1_convergence_test.ipynb](p1_convergence_test.ipynb) computes the
+nonlinear stiffness estimates, convergence rates and charge balance.
+The discrete charge residual helps interpret the independent current
+integral and the effect of resolving the initial transient.
 
-### [p1_convergence_test.ipynb](p1_convergence_test.ipynb)
+Two checks use saved simulation results.
 
-1. Compute the nonlinear Jacobian eigenvalues along an orbit and compare
-   the convergence rates of the time integrators.
-2. Select time and space steps using the 0.1 V tolerance. Section 3 reads
-   [profile_errors.csv](output/3orbits/profile_errors.csv), transcribed
-   from the original notebook's three-orbit tables at six decimal places.
-   Each error is the maximum across 60 cases. Blank step fields indicate
-   a fixed reference grid described in the notebook. The underlying profiles
-   are unavailable, so this step applies the tolerance to saved errors.
-3. Match the 720 baseline and refined cases by material, length and thickness
-   and recompute differences in peak voltage and charge from the saved values.
-4. Run the Python charge-balance and startup refinement tests.
+- `output/3orbits/profile_errors.csv` contains the maximum differences
+  from a common reference across 60 cases, saved to six decimal places.
+  The notebook uses these to select steps within 0.1 V. Blank fields
+  indicate a fixed grid described in the notebook. The raw profiles for
+  the successive-grid comparisons in Table 5 are unavailable.
+- `output/sweep_40/refinement.csv` contains baseline and refined peaks.
+  The notebook checks all 720 cases against `peaks.csv` and computes
+  the changes when both steps are halved.
 
-### [p2_run.ipynb](p2_run.ipynb)
+## Report figures
 
-| Sections | What to look for |
-| --- | --- |
-| 1–5 | Three-orbit grid sizes, thickness comparisons and a 25 µm Kapton voltage history |
-| 6–7 | Changing longitude compared with repeating the first orbit for 10 and 40 orbits |
-| 8–9 | Peak voltage and charge versus length and thickness for all 720 configurations |
-| 10 | Interpolated lengths at the 75 V limit for 25 µm insulation |
+[p2_run.ipynb](p2_run.ipynb) reads the saved CSVs under `output/`.
+Changing material or orbit inputs does not regenerate these simulations.
+The original batch solver is no longer included.
 
-This notebook reads saved results and writes plots to `output/figures/`.
-It leaves the original CSVs and figures untouched. If a CSV is missing,
-restore it from the repository. Changing model inputs will not update saved
-results. The 75 V crossings are interpolated estimates for this modeled orbit.
+| Figure | Comparison | Data under `output/` |
+| --- | --- | --- |
+| 2 | Three orbit peaks at nine thicknesses | `3orbits/matched_peaks.csv` |
+| 3 | Voltage history of a 1 m unexposed Kapton panel | `3orbits/Kapton_unexposed_25um_grid2.csv` |
+| 4 | Changing longitude versus repeating the first orbit | `10orbits/moving_track.csv` and `repeated_track.csv` |
+| 5–8 | Peak voltage and charge across 40 orbits | `sweep_40/peaks.csv` |
+| 9 | Interpolated 75 V crossings at 25 µm | `sweep_40/peaks.csv` and `threshold_25um_extra.csv` |
 
-## Repository layout
-
-| Path | Contents |
-| --- | --- |
-| `p0_functions.py` | Python panel model, current laws, spatial operator, time integrators and IRI interpolation |
-| `data/` | Six IRI latitude profiles and the material properties in `materials.json` |
-| `simulation_parameters.json` | Recorded model parameters, grid settings and convergence summary |
-| `output/3orbits/` | 1 m panel inputs, both grid histories, peak summaries and profile errors |
-| `output/10orbits/`, `output/40orbits/` | Moving and repeated tracks, plasma histories and orbit statistics |
-| `output/sweep_40/` | Baseline `peaks.csv`, refined results in `refinement.csv`, extra 25 µm lengths and original plots |
-| `output/legacy/` | Earlier resolution checks |
-| `output/figures/` | Locally regenerated figures, ignored by Git |
-| `sweep.py`, `sweep_solver.cpp` | Original batch solver retained for reference. Running it separately requires C++17 and can replace the baseline CSV. |
-| `pyproject.toml`, `src/ae370gp2/` | Environment dependencies and package entry point |
-
-## Reading the results
-
-The model uses a frozen IRI snapshot from 3 December 2026 at 10 UT. The
-track begins at the south magnetic pole on the 30° ascending meridian.
-Longitude drifts west with Earth rotation and switches by 180° at each pole.
-The bus is held at −100 V. The panel starts uncharged and carries its charge
-across orbit boundaries.
-
-For the three-orbit histories, grid 1 has 68 spatial intervals and 2,160
-steps per orbit. Grid 2 has 136 intervals and 3,960 steps per orbit.
-History columns give time in seconds, maximum absolute voltage in V,
-maximum absolute surface charge density in C/m² and signed integrated
-charge per unit width in C/m. Multiply the last quantity by the uniform
-panel width in metres for total charge in coulombs.
-
-In the orbit summaries, `peak_time_s` refers to peak local charge density.
-`grid_change_V` measures the change in peak voltage between grids. The
-40-orbit sweep records voltage and absolute charge peaks independently,
-so they may occur at different times.
+The sweep uses 3,960 steps per orbit (about 1.43135 s per step) and
+a spacing cap of 0.0075 m. Peak voltage is the maximum absolute
+panel-to-bus potential. Charge is integrated along the panel per metre
+of width (C/m). The voltage and absolute charge peaks can occur at
+different times. The 75 V crossings apply to the modeled conditions.
